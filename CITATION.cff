@@ -3,6 +3,8 @@ message: "If you use SafeSwarm-CityTwin, please cite this software."
 title: "SafeSwarm-CityTwin"
 type: software
 version: 4.0.0
+doi: "10.5281/zenodo.25870339"
+commit: "43526f7ea29a46d2d2e06a743bc9d460debed68c"
 date-released: 2027-01-01
 authors:
   - family-names: Mohsenzadegan

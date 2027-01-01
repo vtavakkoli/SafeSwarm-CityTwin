@@ -4,6 +4,7 @@
 
 **Reproducible multi-robot exploration on urban map abstractions**
 
+[![V4 DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25870339.svg)](https://doi.org/10.5281/zenodo.25870339)
 [![CI](https://github.com/vtavakkoli/SafeSwarm-CityTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/vtavakkoli/SafeSwarm-CityTwin/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -23,6 +24,8 @@ with matched scenarios, frozen checkpoints, and explicit geographic protocols.
 - **Auditable results:** raw metrics, city-level comparisons, runtime diagnostics, and generated reports.
 
 ## IEEE Access V4 revision
+
+[GitHub release v4.0.0](https://github.com/vtavakkoli/SafeSwarm-CityTwin/releases/tag/v4.0.0) · [Zenodo archive](https://zenodo.org/records/25870339) · [Version DOI](https://doi.org/10.5281/zenodo.25870339)
 
 The [V4 runbook](docs/v4/README.md) and [reviewer matrix](docs/v4/reviewers.md) describe
 a new local-observation benchmark. It includes a real-map builder, separately trained
