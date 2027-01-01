@@ -24,3 +24,5 @@ results/eight-city*.lock
 # Local OSM snapshots and experimental evidence
 results/v4/
 results/v4-*/
+
+/receipts/

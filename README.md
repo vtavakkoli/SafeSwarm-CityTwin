@@ -30,6 +30,8 @@ with matched scenarios, frozen checkpoints, and explicit geographic protocols.
 The [V4 runbook](docs/v4/README.md) and [reviewer matrix](docs/v4/reviewers.md) describe
 a new local-observation benchmark. It includes a real-map builder, separately trained
 IPPO, MAPPO and QMIX controls, a 16-cell factorial experiment and city-level inference.
+See [parallel GitHub Actions and independent verification](docs/v4/actions.md) for the 120 study jobs, development diagnostics and repository tests.
+
 The [V4 Docker runbook](reproduction/README.md) explains how to replay validation,
 check prior city exposure, run on all allocated CPU cores and resume an interrupted study.
 Both input archives are included in this checkout.
