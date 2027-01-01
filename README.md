@@ -27,9 +27,19 @@ with matched scenarios, frozen checkpoints, and explicit geographic protocols.
 The [V4 runbook](docs/v4/README.md) and [reviewer matrix](docs/v4/reviewers.md) describe
 a new local-observation benchmark. It includes a real-map builder, separately trained
 IPPO, MAPPO and QMIX controls, a 16-cell factorial experiment and city-level inference.
-Start with `bash scripts/v4_run.sh verify` for the December snapshot or
-`bash scripts/v4_run.sh maps` for a fresh OSM build. The following sections describe
-the earlier benchmark. Its 168,000 episodes and publication claims do not transfer to V4.
+The [V4 Docker runbook](reproduction/README.md) explains how to replay validation,
+check prior city exposure, run on all allocated CPU cores and resume an interrupted study.
+Both input archives are included in this checkout.
+
+```bash
+# Development validation only
+docker compose -f compose.v4.yaml run --rm --build experiment validate
+# Full 20-city study, including the final report
+docker compose -f compose.v4.yaml run --rm experiment
+```
+
+The following sections describe the earlier benchmark. Its 168,000 episodes and publication
+claims do not transfer to V4.
 
 ## Quick start
 

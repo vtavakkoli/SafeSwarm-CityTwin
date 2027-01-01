@@ -1,0 +1,19 @@
+FROM python:3.12-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
+    MPLBACKEND=Agg MPLCONFIGDIR=/tmp/matplotlib HOME=/tmp \
+    OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libstdc++6 libexpat1 && rm -rf /var/lib/apt/lists/*
+COPY docs/v4/requirements-tested.txt /tmp/requirements.txt
+RUN python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu 'torch==2.16.0+cpu' \
+ && python -m pip install -r /tmp/requirements.txt 'pytest>=8,<9' \
+ && python -m pip check
+COPY src/ src/
+COPY configs/ configs/
+COPY scripts/ scripts/
+COPY tests/test_v4*.py tests/
+COPY docs/v4/map-index.json docs/v4/
+COPY reproduction/SHA256SUMS reproduction/
+COPY requirements-v4.txt pyproject.toml ./
+ENTRYPOINT ["python", "-m", "scripts.v4_parallel"]
+CMD ["all"]

@@ -1,10 +1,10 @@
 [project]
 name = "safeswarm-citytwin"
-version = "2.0.0"
+version = "4.0.0"
 description = "Safety-constrained multi-agent benchmark on real-city digital twins"
 requires-python = ">=3.12"
 license = {text = "MIT"}
-authors = [{name = "Vahid Tavakkoli"}]
+authors = [{name = "Kabeh Mohsenzadegan"}, {name = "Vahid Tavakkoli"}]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

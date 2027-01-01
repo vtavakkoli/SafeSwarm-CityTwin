@@ -8,6 +8,8 @@ the difference in fixed-horizon weighted discovery between Info-D and the local-
 Generalization concerns the selected map patches in 20 cities. Claims of universal superiority, certified
 safety, real-world energy savings or deployment readiness would exceed this design.
 
+For the packaged study use the [parallel Docker Compose runner](../../reproduction/README.md). The instructions below cover native execution.
+
 ## 1. Prepare an isolated Linux environment
 
 Start in the root of this revision. The offline bundle contains processed grids. It is not necessary to
@@ -18,7 +20,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0+cpu
 python -m pip install -r docs/v4/requirements-tested.txt 'pytest>=8,<9'
-unzip SafeSwarm-V4-OSM-Maps.zip
+unzip reproduction/SafeSwarm-V4-OSM-Maps.zip
 bash scripts/v4_run.sh verify
 python -m pytest -q tests/test_v4_runtime.py tests/test_v4_study.py
 python -m src.v4.study count

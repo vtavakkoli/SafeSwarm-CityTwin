@@ -1,0 +1,26 @@
+name: safeswarm-v4
+services:
+  experiment:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.v4
+    image: safeswarm-citytwin:v4.0.0
+    init: true
+    network_mode: none
+    stop_grace_period: 2m
+    environment:
+      WORKERS: "${WORKERS:-auto}"
+      SLURM_CPUS_PER_TASK: "${SLURM_CPUS_PER_TASK:-}"
+      ROOT_V4: /work
+      V4_INPUTS: /inputs
+    volumes:
+      - type: bind
+        source: ./reproduction
+        target: /inputs
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${V4_OUTPUT:-./results/v4}
+        target: /work
+    command: ["all"]

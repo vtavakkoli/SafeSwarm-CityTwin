@@ -1,0 +1,87 @@
+name: Verify and publish SafeSwarm V4
+on:
+  push:
+    branches: [revision/ieee-access-v4]
+    paths: [release/v4.0.0.md]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safeswarm-release-v4-0-0
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'vtavakkoli/SafeSwarm-CityTwin' && github.ref == 'refs/heads/revision/ieee-access-v4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COMPOSE_FILE: compose.v4.yaml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check release inputs and metadata
+        run: |
+          (cd reproduction && sha256sum --check SHA256SUMS)
+          python3 - <<'PY'
+          import json, pathlib, tomllib
+          meta = json.loads(pathlib.Path(".zenodo.json").read_text())
+          pkg = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]
+          assert meta["version"] == pkg["version"] == "4.0.0"
+          assert "version: 4.0.0" in pathlib.Path("CITATION.cff").read_text().splitlines()
+          assert meta["upload_type"] == "software" and len(meta["creators"]) == 2
+          PY
+          docker compose config --quiet
+          mkdir -p results/v4
+      - name: Build and test the offline runner
+        run: |
+          docker compose build experiment
+          docker compose run --rm experiment test
+      - name: Reproduce all 240 development episodes and verify every map
+        run: docker compose run --rm experiment validate
+      - name: Check the study and resume path without observing holdout outcomes
+        run: |
+          docker compose run --rm experiment freeze
+          docker compose run --rm experiment run --limit 0
+          python3 - <<'PY'
+          import json, pathlib, sqlite3
+          root = pathlib.Path("results/v4/study")
+          assert json.loads((root / "plan.json").read_text())["plan"]["total"] == 106800
+          with sqlite3.connect(f"file:{root}/episodes.sqlite?mode=ro", uri=True) as db:
+              assert db.execute("select count(*) from episodes").fetchone()[0] == 0
+          PY
+
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v4.0.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish the verified commit once and check downloaded assets
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+              echo "Tag exists without a published release. Inspect it before retrying." >&2
+              exit 1
+            fi
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "SafeSwarm-CityTwin $TAG — EARS-Info-D benchmark" \
+              --notes-file release/v4.0.0.md reproduction/*.zip reproduction/SHA256SUMS
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/assets"
+          cmp reproduction/SHA256SUMS "$RUNNER_TEMP/assets/SHA256SUMS"
+          (cd "$RUNNER_TEMP/assets" && sha256sum --check SHA256SUMS)
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"

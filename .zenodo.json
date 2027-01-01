@@ -1,0 +1,16 @@
+{
+  "title": "SafeSwarm-CityTwin v4.0.0 — EARS-Info-D multi-robot exploration benchmark",
+  "version": "4.0.0",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "creators": [
+    {"name": "Mohsenzadegan, Kabeh"},
+    {"name": "Tavakkoli, Vahid"}
+  ],
+  "description": "<p>Software, offline map grids, 15 comparison checkpoints and development validation for the V4 fixed-horizon evaluation of multi-robot exploration with local observations. The package defines the 20-city study. It contains no held-out performance estimates. The linked preprint describes the earlier v9 protocol.</p><p>Software license MIT. The separate map database is © <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a> under the <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\">Open Database License 1.0</a>. See reproduction/README.md for attribution and provenance.</p>",
+  "keywords": ["multi-robot exploration", "decentralized coordination", "reproducibility", "OpenStreetMap", "multi-agent reinforcement learning"],
+  "related_identifiers": [
+    {"identifier": "https://arxiv.org/abs/2610.38040", "relation": "references", "scheme": "url"}
+  ]
+}
