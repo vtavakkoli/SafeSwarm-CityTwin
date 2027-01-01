@@ -1,0 +1,85 @@
+name: V4 full development diagnostics
+on:
+  push:
+    branches: [revision/ieee-access-v4]
+    paths: [reproduction/run-diagnostics.txt]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safeswarm-v4-diagnostics
+  cancel-in-progress: false
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  NUMEXPR_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  plan:
+    if: github.repository == 'vtavakkoli/SafeSwarm-CityTwin' && github.ref == 'refs/heads/revision/ieee-access-v4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      groups: ${{ steps.partition.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/v4-diagnostic-runtime
+      - id: partition
+        run: python -m scripts.v4_diagnostic_jobs plan
+
+  diagnostics:
+    needs: plan
+    name: ${{ matrix.group }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      max-parallel: 12
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/v4-diagnostic-runtime
+      - name: Run full development workload
+        env:
+          GROUP_NAME: ${{ matrix.group }}
+        run: python -m scripts.v4_diagnostic_jobs worker --group "$GROUP_NAME"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev-part-${{ matrix.group }}
+          path: results/v4-diagnostic/parts/*.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  analyze:
+    needs: [plan, diagnostics]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/v4-diagnostic-runtime
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dev-part-*
+          merge-multiple: true
+          path: results/v4-diagnostic/parts
+      - run: python -m scripts.v4_diagnostic_jobs merge
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v4-diagnostics
+          path: results/v4-diagnostic/report/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 60

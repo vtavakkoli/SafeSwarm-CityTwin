@@ -1,0 +1,2 @@
+Run 001. Execute the full development settings for scalability and sensitivity.
+Use all three Vienna patches, both validation cities, four resolutions and six team sizes.
