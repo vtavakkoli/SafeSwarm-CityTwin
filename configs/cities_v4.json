@@ -1,0 +1,202 @@
+[
+  {
+    "name": "Vienna",
+    "id": "vienna",
+    "split": "train",
+    "lat": 48.2082,
+    "lon": 16.3738,
+    "url": "https://download.bbbike.org/osm/bbbike/Wien/Wien.osm.pbf"
+  },
+  {
+    "name": "London",
+    "id": "london",
+    "split": "train",
+    "lat": 51.5074,
+    "lon": -0.1278,
+    "url": "https://download.bbbike.org/osm/bbbike/London/London.osm.pbf"
+  },
+  {
+    "name": "Berlin",
+    "id": "berlin",
+    "split": "train",
+    "lat": 52.52,
+    "lon": 13.405,
+    "url": "https://download.bbbike.org/osm/bbbike/Berlin/Berlin.osm.pbf"
+  },
+  {
+    "name": "Amsterdam",
+    "id": "amsterdam",
+    "split": "validation",
+    "lat": 52.3676,
+    "lon": 4.9041,
+    "url": "https://download.bbbike.org/osm/bbbike/Amsterdam/Amsterdam.osm.pbf"
+  },
+  {
+    "name": "Prague",
+    "id": "prague",
+    "split": "validation",
+    "lat": 50.0755,
+    "lon": 14.4378,
+    "url": "https://download.bbbike.org/osm/bbbike/Prag/Prag.osm.pbf"
+  },
+  {
+    "name": "Munich",
+    "id": "munich",
+    "split": "test",
+    "lat": 48.1372,
+    "lon": 11.5756,
+    "url": "https://download.bbbike.org/osm/bbbike/Muenchen/Muenchen.osm.pbf"
+  },
+  {
+    "name": "Athens",
+    "id": "athens",
+    "split": "test",
+    "lat": 37.9838,
+    "lon": 23.7275,
+    "url": "https://download.geofabrik.de/europe/greece/greece-latest.osm.pbf"
+  },
+  {
+    "name": "Budapest",
+    "id": "budapest",
+    "split": "test",
+    "lat": 47.4979,
+    "lon": 19.0402,
+    "url": "https://download.bbbike.org/osm/bbbike/Budapest/Budapest.osm.pbf"
+  },
+  {
+    "name": "Edinburgh",
+    "id": "edinburgh",
+    "split": "test",
+    "lat": 55.9533,
+    "lon": -3.1883,
+    "url": "https://download.bbbike.org/osm/bbbike/Edinburgh/Edinburgh.osm.pbf"
+  },
+  {
+    "name": "Marseille",
+    "id": "marseille",
+    "split": "test",
+    "lat": 43.2965,
+    "lon": 5.381,
+    "url": "https://download.bbbike.org/osm/bbbike/Marseille/Marseille.osm.pbf"
+  },
+  {
+    "name": "Boston",
+    "id": "boston",
+    "split": "test",
+    "lat": 42.3601,
+    "lon": -71.0589,
+    "url": "https://download.bbbike.org/osm/bbbike/CambridgeMa/CambridgeMa.osm.pbf"
+  },
+  {
+    "name": "Seattle",
+    "id": "seattle",
+    "split": "test",
+    "lat": 47.615,
+    "lon": -122.33,
+    "url": "https://download.bbbike.org/osm/bbbike/Seattle/Seattle.osm.pbf"
+  },
+  {
+    "name": "Toronto",
+    "id": "toronto",
+    "split": "test",
+    "lat": 43.6532,
+    "lon": -79.3832,
+    "url": "https://download.bbbike.org/osm/bbbike/Toronto/Toronto.osm.pbf"
+  },
+  {
+    "name": "Montreal",
+    "id": "montreal",
+    "split": "test",
+    "lat": 45.5017,
+    "lon": -73.5673,
+    "url": "https://download.bbbike.org/osm/bbbike/Montreal/Montreal.osm.pbf"
+  },
+  {
+    "name": "Singapore",
+    "id": "singapore",
+    "split": "test",
+    "lat": 1.3,
+    "lon": 103.845,
+    "url": "https://download.bbbike.org/osm/bbbike/Singapore/Singapore.osm.pbf"
+  },
+  {
+    "name": "Seoul",
+    "id": "seoul",
+    "split": "test",
+    "lat": 37.5665,
+    "lon": 126.978,
+    "url": "https://download.bbbike.org/osm/bbbike/Seoul/Seoul.osm.pbf"
+  },
+  {
+    "name": "Hong Kong",
+    "id": "hong-kong",
+    "split": "test",
+    "lat": 22.32,
+    "lon": 114.17,
+    "url": "https://download.geofabrik.de/asia/china/hong-kong/hong-kong-latest.osm.pbf"
+  },
+  {
+    "name": "Taipei",
+    "id": "taipei",
+    "split": "test",
+    "lat": 25.0421,
+    "lon": 121.535,
+    "url": "https://download.geofabrik.de/asia/taiwan/taiwan-latest.osm.pbf"
+  },
+  {
+    "name": "Osaka",
+    "id": "osaka",
+    "split": "test",
+    "lat": 34.6937,
+    "lon": 135.5023,
+    "url": "https://download.geofabrik.de/asia/japan/kansai/kansai-latest.osm.pbf"
+  },
+  {
+    "name": "Dubai",
+    "id": "dubai",
+    "split": "test",
+    "lat": 25.205,
+    "lon": 55.274,
+    "url": "https://download.geofabrik.de/asia/gcc-states/gcc-states-latest.osm.pbf"
+  },
+  {
+    "name": "Istanbul",
+    "id": "istanbul",
+    "split": "test",
+    "lat": 41.037,
+    "lon": 28.982,
+    "url": "https://download.bbbike.org/osm/bbbike/Istanbul/Istanbul.osm.pbf"
+  },
+  {
+    "name": "Cairo",
+    "id": "cairo",
+    "split": "test",
+    "lat": 30.0444,
+    "lon": 31.2357,
+    "url": "https://download.bbbike.org/osm/bbbike/Cairo/Cairo.osm.pbf"
+  },
+  {
+    "name": "Cape Town",
+    "id": "cape-town",
+    "split": "test",
+    "lat": -33.9249,
+    "lon": 18.4241,
+    "url": "https://download.bbbike.org/osm/bbbike/CapeTown/CapeTown.osm.pbf"
+  },
+  {
+    "name": "Buenos Aires",
+    "id": "buenos-aires",
+    "split": "test",
+    "lat": -34.6037,
+    "lon": -58.3916,
+    "url": "https://download.bbbike.org/osm/bbbike/BuenosAires/BuenosAires.osm.pbf"
+  },
+  {
+    "name": "São Paulo",
+    "id": "sao-paulo",
+    "split": "test",
+    "lat": -23.5505,
+    "lon": -46.6333,
+    "url": "https://download.geofabrik.de/south-america/brazil/sudeste/sudeste-latest.osm.pbf"
+  }
+]

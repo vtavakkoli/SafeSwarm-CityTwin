@@ -1,0 +1,11 @@
+# Linux x86-64, Python 3.12.16. Install CPU torch separately from the official CPU index.
+numpy==2.3.5
+scipy==1.17.0
+pandas==2.2.3
+matplotlib==3.10.8
+shapely==2.2.0
+pyproj==3.8.0
+rasterio==1.5.2
+osmium==4.4.0
+requests==2.34.2
+torch==2.16.0+cpu

@@ -20,3 +20,7 @@ results/publication-v9*/
 results/eight-city*/
 results/eight-city*.zip
 results/eight-city*.lock
+
+# Local OSM snapshots and experimental evidence
+results/v4/
+results/v4-*/

@@ -1,0 +1,34 @@
+{
+  "version": "publication-v4",
+  "map": {
+    "side_m": 1600,
+    "resolutions": [40,80,160,320],
+    "primary_grid": 80,
+    "spacing_m": 1850,
+    "patches": 3,
+    "min_targets": 30,
+    "min_open_component": 0.90,
+    "min_density": 0.05,
+    "max_density": 0.60,
+    "max_projection_m": 40,
+    "robot_radius_m": 0.45
+  },
+  "evaluation": {
+    "team": 8, "horizon": 160, "starts": ["NE","SW"],
+    "seeds": [1123, 3121, 5519, 7321, 9413],
+    "training_seeds": [7103, 8171, 9209, 10501, 11903],
+    "training_ticks": 65536, "checkpoint_every": 8192,
+    "primary_network": "iid03",
+    "networks": ["perfect","iid03","iid15","iid30","partition","limited"],
+    "methods": ["info_d","ears_safe","v9","ant","frontier","ippo","mappo","qmix"]
+  },
+  "statistics": {
+    "alpha": 0.05,
+    "bootstrap_draws": 20000,
+    "bootstrap_seed": 91827,
+    "primary": "fixed-horizon paired weighted discovery: info_d minus ears_safe (local-view adapter), iid03",
+    "secondary_family": ["information","timing","reservations","energy","loss_interaction"],
+    "adjustment": "Holm within the five secondary tests",
+    "unit": "city"
+  }
+}
