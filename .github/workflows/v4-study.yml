@@ -1,0 +1,115 @@
+name: V4 parallel study
+on:
+  push:
+    branches: [revision/ieee-access-v4]
+    paths: [reproduction/run-v4.txt]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safeswarm-v4-study
+  cancel-in-progress: false
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  NUMEXPR_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+  MPLBACKEND: Agg
+
+jobs:
+  plan:
+    if: github.repository == 'vtavakkoli/SafeSwarm-CityTwin' && github.ref == 'refs/heads/revision/ieee-access-v4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      groups: ${{ steps.partition.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/v4-runtime
+      - name: Test controllers, statistics and batch integrity
+        run: python -m pytest -q tests/test_v4*.py
+      - name: Verify the archived plan and prove exact coverage
+        id: partition
+        run: python -m scripts.v4_actions plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v4-frozen-plan
+          path: results/v4-actions/plan.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 60
+
+  simulate:
+    needs: plan
+    name: ${{ matrix.group }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/v4-runtime
+      - name: Verify inputs and run 890 episodes on all allocated cores
+        env:
+          GROUP_NAME: ${{ matrix.group }}
+        run: python -m scripts.v4_actions worker --name "$GROUP_NAME"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v4-part-${{ matrix.group }}
+          path: results/v4-actions/parts/*.jsonl.gz
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 14
+
+  analyze:
+    needs: [plan, simulate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/v4-runtime
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v4-part-*
+          merge-multiple: true
+          path: results/v4-actions/parts
+      - name: Reject missing or duplicate trials and compute prespecified city tests
+        run: python -m scripts.v4_actions merge
+      - name: Package summary tables and evidence
+        run: |
+          cd results/v4-actions
+          mkdir overview
+          cp plan.json overview/
+          find report -type f ! -name episodes.csv -exec cp {} overview/ \;
+          tar -czf evidence.tar.gz plan.json report parts
+          sha256sum evidence.tar.gz > overview/evidence.sha256
+          cat overview/evidence.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v4-results
+          path: results/v4-actions/overview/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v4-evidence
+          path: results/v4-actions/evidence.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 60

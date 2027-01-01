@@ -1,0 +1,23 @@
+name: V4 Linux CPU runtime
+description: Reuse the same CPU dependencies within one study run
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.12.16'
+    - uses: actions/cache@v4
+      id: environment
+      with:
+        path: .venv
+        key: v4-linux-cpu-${{ github.run_id }}-${{ hashFiles('docs/v4/requirements-tested.txt') }}
+    - if: steps.environment.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        python -m venv .venv
+        .venv/bin/python -m pip install --retries 5 --extra-index-url https://download.pytorch.org/whl/cpu 'torch==2.16.0+cpu'
+        .venv/bin/python -m pip install -r docs/v4/requirements-tested.txt 'pytest>=8,<9'
+    - shell: bash
+      run: |
+        .venv/bin/python -m pip check
+        echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
