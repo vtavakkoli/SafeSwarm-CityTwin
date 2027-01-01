@@ -52,7 +52,11 @@ def recalculate(df):
         levels = factorial.method.str[4 + i]
         by_level = factorial.groupby(["city", levels]).discovery.mean().unstack()
         out[label] = by_level["1"] - by_level["0"]
-    out["energy"] = contrast(pair.assign(rate=pair.energy / (pair.team * pair.ticks)), "rate")
+    # Follow the frozen order of arithmetic. Nearly tied signed sums can otherwise
+    # move across the two-sided cutoff when two close energy means are subtracted.
+    rates = pair.assign(rate=pair.energy / (pair.team * pair.ticks))
+    rate_means = rates.groupby(["city", "method"]).rate.mean().unstack()
+    out["energy"] = rate_means.info_d - rate_means.ears_safe
     diff = {}
     for panel in ("perfect", "iid30"):
         sub = df.loc[df.panel.eq(panel) & df.method.isin(["ears_safe", "info_d"])]
@@ -71,6 +75,22 @@ def recalculate(df):
     result["p_adjusted"] = result.p_raw
     result.loc[f.index, "p_adjusted"] = (f * np.arange(5, 0, -1)).cummax().clip(upper=1)
     return data, result
+
+
+def energy_sensitivity(raw):
+    """Diagnostic only. Preserve the frozen result and quantify numerical ties."""
+    pair = raw.loc[raw.panel.eq("iid03") & raw.method.isin(["info_d", "ears_safe"])]
+    # For 80x80 noiseless runs, all component costs are multiples of 0.005.
+    quanta = pair.energy * 200
+    if not np.allclose(quanta, quanta.round(), atol=1e-7, rtol=0):
+        raise ValueError("Unexpected energy granularity")
+    integer = pair.assign(quanta=quanta.round().astype("int64"))
+    totals = integer.groupby(["city", "method"]).quanta.sum().unstack()
+    summed = totals.info_d - totals.ears_safe
+    rates = pair.assign(rate=pair.energy / (pair.team * pair.ticks))
+    matched = rates.pivot(index=CASE, columns="method", values="rate")
+    difference_first = (matched.info_d - matched.ears_safe).groupby("city").mean()
+    return dict(raw_p_integer_quanta=exact_p(summed), raw_p_difference_first=exact_p(difference_first))
 
 
 def recheck(root):
@@ -115,6 +135,7 @@ def recheck(root):
         cities=len(deltas),
         parts=len(GROUPS),
         sign_assignments=2**20,
+        energy_rounding_sensitivity=energy_sensitivity(raw),
         tests=tests.reset_index().to_dict("records"),
     )
 

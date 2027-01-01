@@ -31,3 +31,7 @@ python -m scripts.v4_recheck check/evidence.tar.gz
 ```
 
 Run the check with the pinned Python dependencies, from a checkout including `scripts/v4_recheck.py`. It compares raw records and the CSV and reconstructs the six contrasts. Its separate sign-flip calculation joins two sets of 1,024 signed sums to count all 1,048,576 assignments. The five secondary tests use Holm correction. All other contrasts are descriptive. Treat latency and memory as observations on shared runner hardware. The runtime interlock, known map geometry and idealized sensors limit deployment claims.
+
+### Energy arithmetic
+
+The frozen report averages per-robot energy rates for each controller within a city before subtracting those means. Use that order to reproduce the original sign counts. The recheck also computes two diagnostic p-values. One uses the paired differences first. The other sums exact 0.005-unit increments, which are valid for the noiseless 80 × 80 primary panel. A few nearly tied sign assignments can fall on opposite sides of the numerical cutoff. Preserve the planned estimate and report any impact on the adjusted decision.
