@@ -13,6 +13,10 @@
 
 </div>
 
+**Research branch** · [EARS-Info-E controller, paired results and reproduction instructions](docs/info-e/README.md)
+
+The energy study runs separately from the V4 release. Its new maps and results are outside the V4 DOI.
+
 SafeSwarm-CityTwin is a research benchmark for comparing swarm controllers under
 shared sensing, energy, and runtime safety constraints. It converts cached
 OpenStreetMap features into reproducible grid environments and evaluates policies
