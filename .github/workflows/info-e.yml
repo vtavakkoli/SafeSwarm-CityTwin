@@ -1,0 +1,74 @@
+name: EARS-Info-E paired evaluation
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/ears-info-e]
+    paths:
+      - .github/workflows/info-e.yml
+      - src/info_e/**
+      - tests/test_info_e.py
+      - configs/cities_info_e.csv
+      - reproduction/EARS-Info-E-Maps.*
+
+permissions:
+  contents: read
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  NUMEXPR_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  cities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        city: [graz, ljubljana, riga, brno, porto, zagreb, calgary, montevideo, adelaide, austin,
+               bristol, tallinn, turin, krakow, sofia, dublin, curitiba, oslo, ottawa, bordeaux]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12.16'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3
+      - run: python -m src.info_e.study --city ${{ matrix.city }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: energy-city-${{ matrix.city }}
+          path: results/v4-energy/study/${{ matrix.city }}.csv
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+  analyze:
+    needs: cities
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12.16'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 'pytest>=8,<9'
+      - run: python -m pytest -q tests/test_info_e.py tests/test_v4_runtime.py
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: energy-city-*
+          merge-multiple: true
+          path: results/v4-energy/study
+      - run: python -m src.info_e.report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EARS-Info-E-evidence
+          path: results/v4-energy/study/*.csv
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 60
