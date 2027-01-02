@@ -13,7 +13,7 @@
 
 </div>
 
-**Research branch** · [EARS-Info-E controller, paired results and reproduction instructions](docs/info-e/README.md)
+**Research branch** · [Matched comparison against eight competitors](docs/info-e/matched/README.md) · [EARS-Info-E controller, paired results and reproduction instructions](docs/info-e/README.md)
 
 The energy study runs separately from the V4 release. Its new maps and results are outside the V4 DOI.
 

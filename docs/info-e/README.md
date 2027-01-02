@@ -2,7 +2,7 @@
 
 This research branch compares the energy-aware controller with **EARS-Info-D** from [V4](../v4/README.md).
 The V4 release, its Zenodo record and its results are unchanged. This is a separate simulation
-with new cities. It does not establish a ranking against the other V4 implementations.
+with new cities. The [subsequent eight-competitor evaluation](matched/README.md) expands the comparison family to 80 tests.
 
 ## Outcome
 
