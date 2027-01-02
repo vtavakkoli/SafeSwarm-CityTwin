@@ -1,0 +1,83 @@
+name: Matched Info-E benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/ears-info-e]
+    paths: [.github/workflows/info-e-matched.yml, scripts/matched.py]
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  NUMEXPR_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    outputs:
+      groups: ${{ steps.plan.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/v4-runtime
+      - id: plan
+        run: |
+          python -m scripts.matched
+          python -c "import json; from scripts.matched import GROUPS; print('groups='+json.dumps(list(GROUPS)))" >> "$GITHUB_OUTPUT"
+  trial:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        group: ${{ fromJSON(needs.prepare.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/v4-runtime
+      - name: Run both panels
+        env:
+          GROUP: ${{ matrix.group }}
+        run: python -m scripts.matched --group "$GROUP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched-${{ matrix.group }}
+          path: results/v4-matched/*.jsonl.gz
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          overwrite: true
+  collect:
+    needs: trial
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: matched-*
+          merge-multiple: true
+          path: parts
+      - name: Require 40 complete shards
+        run: |
+          python - <<'PY'
+          import gzip, pathlib
+          paths = list(pathlib.Path("parts").glob("*.jsonl.gz"))
+          assert len(paths) == 40
+          for p in paths:
+              with gzip.open(p) as f:
+                  assert sum(1 for _ in f) == 615, p
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Info-E-matched-episodes
+          path: parts/*.jsonl.gz
+          if-no-files-found: error
+          retention-days: 60
+          compression-level: 0
+          overwrite: true
